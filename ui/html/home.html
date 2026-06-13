@@ -1,0 +1,81 @@
+{{define "title"}}Home{{end}}
+
+{{define "content"}}
+<div class="page-header">
+    <h1>Posts</h1>
+</div>
+
+<div class="filters">
+    <a href="/" class="filter-link{{if eq .Filter ""}} active{{end}}">All</a>
+    {{if .User}}
+        <a href="/?filter=created" class="filter-link{{if eq .Filter "created"}} active{{end}}">My Posts</a>
+        <a href="/?filter=liked" class="filter-link{{if eq .Filter "liked"}} active{{end}}">Liked</a>
+    {{end}}
+    {{if or (eq .Filter "created") (eq .Filter "liked")}}
+        {{range .Categories}}
+        <span class="filter-link disabled">{{.Name}}</span>
+        {{end}}
+    {{else}}
+        <form method="get" action="/" class="filter-form">
+            {{range .Categories}}
+            <label class="filter-link{{if index $.ActiveCategories .Id}} active{{end}}">
+                <input type="checkbox" name="category" value="{{.Id}}"{{if index $.ActiveCategories .Id}} checked{{end}} onchange="this.form.submit()" class="hidden-input">
+                {{.Name}}
+            </label>
+            {{end}}
+        </form>
+    {{end}}
+</div>
+
+{{if .Posts}}
+    {{range .Posts}}
+    <div class="card">
+        <a href="/posts/{{.Id}}" class="post-title">{{.Title}}</a>
+        <p class="post-meta">by {{.AuthorName}} · {{.CreatedAt}}</p>
+        {{if .Categories}}
+        <div class="categories">
+            {{range .Categories}}<span class="category-tag">{{.Name}}</span>{{end}}
+        </div>
+        {{end}}
+        <p class="post-content">{{.Content}}</p>
+        <div class="reactions">
+            <span class="reaction-count">👍 {{.Likes}}</span>
+            <span class="reaction-count">👎 {{.Dislikes}}</span>
+        </div>
+    </div>
+    {{end}}
+
+    {{if gt .TotalPages 1}}
+    <div class="pagination">
+        {{if gt .Page 1}}
+            <a href="{{.BaseURL}}{{minus .Page 1}}" class="page-btn">← Prev</a>
+        {{else}}
+            <span class="page-btn disabled">← Prev</span>
+        {{end}}
+
+        {{range paginate .TotalPages}}
+            {{if eq . $.Page}}
+                <span class="page-btn active">{{.}}</span>
+            {{else}}
+                <a href="{{$.BaseURL}}{{.}}" class="page-btn">{{.}}</a>
+            {{end}}
+        {{end}}
+
+        {{if lt .Page .TotalPages}}
+            <a href="{{.BaseURL}}{{plus .Page 1}}" class="page-btn">Next →</a>
+        {{else}}
+            <span class="page-btn disabled">Next →</span>
+        {{end}}
+    </div>
+    {{end}}
+{{else}}
+    <div class="card card-empty">
+        <p>No posts yet.</p>
+        {{if .User}}
+            <a href="/posts/create" class="btn btn-primary">Create the first post</a>
+        {{else}}
+            <p class="mt-8"><a href="/register">Register</a> or <a href="/login">login</a> to create a post.</p>
+        {{end}}
+    </div>
+{{end}}
+{{end}}

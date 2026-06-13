@@ -1,0 +1,11 @@
+{{define "title"}}Error {{.Code}}{{end}}
+
+{{define "content"}}
+<div class="error-container">
+    <div class="card card-lg">
+        <h1 class="error-code">{{.Code}}</h1>
+        <p class="error-message">{{.Message}}</p>
+        <a href="/" class="btn btn-primary">← Back to Home</a>
+    </div>
+</div>
+{{end}}

@@ -1,0 +1,102 @@
+{{define "title"}}{{.Post.Title}}{{end}}
+
+{{define "content"}}
+<div class="back-link-wrapper">
+    <a href="/" class="back-link">← Back to posts</a>
+</div>
+
+<div class="card">
+    <h1 class="post-heading">{{.Post.Title}}</h1>
+    <p class="post-meta">by {{.Post.AuthorName}} · {{.Post.CreatedAt}}</p>
+
+    {{if .Post.Categories}}
+    <div class="categories">
+        {{range .Post.Categories}}<span class="category-tag">{{.Name}}</span>{{end}}
+    </div>
+    {{end}}
+
+    <p class="post-content post-content-page">{{.Post.Content}}</p>
+
+    <div class="reactions">
+        {{if $.User}}
+            <form class="reaction-form" action="/posts/{{.Post.Id}}/reaction" method="POST">
+                <input type="hidden" name="vote" value="1">
+                <button type="submit" class="reaction-btn{{if eq .Post.UserVote 1}} liked{{end}}">👍 {{.Post.Likes}}</button>
+            </form>
+            <form class="reaction-form" action="/posts/{{.Post.Id}}/reaction" method="POST">
+                <input type="hidden" name="vote" value="-1">
+                <button type="submit" class="reaction-btn{{if eq .Post.UserVote -1}} disliked{{end}}">👎 {{.Post.Dislikes}}</button>
+            </form>
+        {{else}}
+            <span class="reaction-count">👍 {{.Post.Likes}}</span>
+            <span class="reaction-count">👎 {{.Post.Dislikes}}</span>
+            <span class="reaction-hint">(<a href="/login">login</a> to react)</span>
+        {{end}}
+    </div>
+
+    {{if and $.User (eq $.User.Id .Post.UserId)}}
+    <div class="post-actions">
+        <form action="/posts/{{.Post.Id}}/delete" method="POST"
+              onsubmit="return confirm('Delete this post?')">
+            <button type="submit" class="delete-btn">Delete post</button>
+        </form>
+    </div>
+    {{end}}
+</div>
+
+<div class="card comments-section">
+    <h3>Comments ({{len .Comments}})</h3>
+
+    {{if .Comments}}
+        {{range .Comments}}
+        <div class="comment">
+            <div class="comment-header">
+                <div>
+                    <span class="comment-author">{{.AuthorName}}</span>
+                    <span class="comment-date">{{.CreatedAt}}</span>
+                </div>
+                {{if and $.User (eq $.User.Id .UserId)}}
+                <form action="/comments/{{.Id}}/delete" method="POST"
+                      onsubmit="return confirm('Delete this comment?')">
+                    <button type="submit" class="delete-btn">Delete</button>
+                </form>
+                {{end}}
+            </div>
+            <p class="comment-content">{{.Content}}</p>
+            <div class="reactions reactions-sm">
+                {{if $.User}}
+                    <form class="reaction-form" action="/comments/{{.Id}}/reaction" method="POST">
+                        <input type="hidden" name="vote" value="1">
+                        <button type="submit" class="reaction-btn{{if eq .UserVote 1}} liked{{end}}">👍 {{.Likes}}</button>
+                    </form>
+                    <form class="reaction-form" action="/comments/{{.Id}}/reaction" method="POST">
+                        <input type="hidden" name="vote" value="-1">
+                        <button type="submit" class="reaction-btn{{if eq .UserVote -1}} disliked{{end}}">👎 {{.Dislikes}}</button>
+                    </form>
+                {{else}}
+                    <span class="reaction-count">👍 {{.Likes}}</span>
+                    <span class="reaction-count">👎 {{.Dislikes}}</span>
+                {{end}}
+            </div>
+        </div>
+        {{end}}
+    {{else}}
+        <p class="text-muted">No comments yet. Be the first!</p>
+    {{end}}
+
+    {{if .User}}
+    <form action="/posts/{{.Post.Id}}/comment" method="POST" class="comment-form">
+        <div class="form-group">
+            <label for="content">Add a comment <span id="comment-count" class="char-count">0/2000</span></label>
+            <textarea id="content" name="content" placeholder="Write your comment..." required maxlength="2000"
+                oninput="document.getElementById('comment-count').textContent=this.value.length+'/2000'"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Post Comment</button>
+    </form>
+    {{else}}
+    <p class="login-prompt">
+        <a href="/login">Login</a> to leave a comment.
+    </p>
+    {{end}}
+</div>
+{{end}}

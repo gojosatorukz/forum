@@ -1,0 +1,41 @@
+{{define "title"}}New Post{{end}}
+
+{{define "content"}}
+<div class="create-post-container">
+    <div class="back-link-wrapper">
+        <a href="/" class="back-link">← Back to posts</a>
+    </div>
+
+    <div class="card">
+        <h2 class="auth-title">Create a New Post</h2>
+
+        <form action="/posts/create" method="POST">
+            <div class="form-group">
+                <label for="title">Title <span id="title-count" class="char-count">0/200</span></label>
+                <input type="text" id="title" name="title" placeholder="What's on your mind?" required maxlength="200" autofocus
+                    oninput="document.getElementById('title-count').textContent=this.value.length+'/200'">
+            </div>
+
+            <div class="form-group">
+                <label for="content">Content <span id="content-count" class="char-count">0/10000</span></label>
+                <textarea id="content" name="content" placeholder="Write something interesting..." required maxlength="10000" class="textarea-tall"
+                    oninput="document.getElementById('content-count').textContent=this.value.length+'/10000'"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Categories</label>
+                <div class="checkbox-group">
+                    {{range .Categories}}
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="category_ids" value="{{.Id}}">
+                        {{.Name}}
+                    </label>
+                    {{end}}
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-submit">Publish</button>
+        </form>
+    </div>
+</div>
+{{end}}
